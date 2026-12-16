@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隐鉴云 · 三端使用指南</title>
+<style>
+:root{
+  --bg:#f5f6f8;--panel:#fff;--ink:#0f172a;--muted:#64748b;--line:#e5e9f0;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 26px rgba(15,23,42,.06);
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --pf:#b45309;--pf-soft:#fef3e2;      /* 平台端 · 琥珀 */
+  --crm:#4338ca;--crm-soft:#eef0ff;    /* 企业端 · 靛蓝 */
+  --lab:#0f766e;--lab-soft:#e6f5f2;    /* 鉴定端 · 青绿 */
+  --warn:#b45309;--danger:#be123c;--ok:#15803d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:14px;-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.9em;background:#eef1f6;padding:1px 6px;border-radius:5px;color:#0e7490}
+a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}
+
+/* ---------- 侧栏 ---------- */
+.sidebar{position:sticky;top:0;align-self:flex-start;width:266px;height:100vh;overflow-y:auto;background:#0f172a;color:#cbd5e1;padding:22px 0 48px;flex:0 0 266px;border-right:1px solid #1e293b}
+.sb-brand{padding:0 20px 18px;border-bottom:1px solid #1e293b;margin-bottom:12px}
+.sb-brand h1{font-size:17px;margin:0;color:#fff;letter-spacing:.3px}
+.sb-brand h1 span{color:#818cf8}
+.sb-brand p{margin:5px 0 0;font-size:11px;color:#64748b}
+.sb-tools{padding:0 16px 12px}
+#search{width:100%;padding:9px 11px 9px 32px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:12px;outline:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'><circle cx='11' cy='11' r='8'/><path d='M21 21l-4-4'/></svg>");background-repeat:no-repeat;background-position:10px center}
+#search:focus{border-color:#6366f1}#search::placeholder{color:#64748b}
+.nav-group{margin:2px 0}
+.nav-grp-head{width:100%;display:flex;align-items:center;gap:9px;padding:9px 20px;background:none;border:0;color:#e2e8f0;font-size:12px;font-weight:700;letter-spacing:.4px;cursor:pointer;text-align:left}
+.nav-grp-head:hover{background:#1e293b}
+.gp-dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.gp-count{margin-left:auto;font-size:10px;color:#64748b;background:#1e293b;padding:1px 7px;border-radius:10px}
+.nav-links{padding:2px 0 6px}
+.nav-link{display:block;padding:6px 20px 6px 37px;font-size:12.5px;color:#94a3b8;border-left:2px solid transparent}
+.nav-link:hover{color:#fff;background:#1e293b}
+.nav-link.active{color:#fff;background:#273449;border-left-color:#818cf8}
+.nav-link.hide,.nav-group.hide{display:none}
+.nav-empty{padding:12px 20px;color:#64748b;font-size:12px;display:none}
+
+/* ---------- 主区 ---------- */
+.main{flex:1;min-width:0;padding:0 clamp(18px,4vw,60px) 90px;max-width:1280px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(245,246,248,.93);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+.crumb{font-size:12px;color:var(--muted)}.crumb b{color:var(--ink)}
+.top-tag{font-size:11px;color:var(--muted);border:1px solid var(--line);background:#fff;padding:4px 11px;border-radius:20px}
+
+/* hero */
+.hero{padding:20px 0 14px}
+.hero .kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--crm);text-transform:uppercase}
+.hero h1{font-size:38px;line-height:1.2;margin:8px 0 12px;letter-spacing:-.8px}
+.hero .lede{font-size:15px;color:#475569;max-width:800px;margin:0}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hero-meta .m{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 15px;box-shadow:var(--shadow);font-size:12px;color:var(--muted)}
+.hero-meta .m b{color:var(--ink);display:block;font-size:15px}
+
+/* panel */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:24px 26px;margin:18px 0;scroll-margin-top:16px}
+.panel h2{font-size:21px;margin:0 0 6px;letter-spacing:-.3px}
+.panel h3{font-size:15px;margin:24px 0 10px}
+.panel h4{font-size:13.5px;margin:18px 0 8px;color:#334155}
+.panel p{margin:8px 0;color:#334155}
+.lead{font-size:13px;color:var(--muted);margin:0 0 6px}
+.tip{font-size:12px;color:#475569;background:#f8fafc;border-left:3px solid #c7d2fe;padding:9px 13px;border-radius:0 8px 8px 0;margin:12px 0}
+.tip.note{border-left-color:#fbbf24;background:#fffbeb}
+.tip.warn{border-left-color:#fb7185;background:#fff1f2}
+.tip.ok{border-left-color:#4ade80;background:#f0fdf4}
+.tip b{color:#0f172a}
+
+/* 端点大标题 */
+.endpoint-head{display:flex;align-items:center;gap:14px;padding:18px 22px;border-radius:14px;margin:34px 0 4px;color:#fff;box-shadow:var(--shadow);scroll-margin-top:16px}
+.endpoint-head .ep-ic{width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:0 0 44px}
+.endpoint-head h2{font-size:22px;margin:0;color:#fff}
+.endpoint-head p{margin:3px 0 0;font-size:12.5px;color:rgba(255,255,255,.86)}
+.ep-pf{background:linear-gradient(115deg,#78350f,#b45309)}
+.ep-crm{background:linear-gradient(115deg,#312e81,#4338ca)}
+.ep-lab{background:linear-gradient(115deg,#115e59,#0f766e)}
+
+/* 功能卡片网格 */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+.card{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.card .ct{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;margin-bottom:6px}
+.card .ct .num{font:11px var(--mono);color:#fff;background:#94a3b8;border-radius:6px;padding:1px 6px}
+.card p{margin:4px 0;font-size:12.5px;color:#475569}
+.card ul{margin:6px 0 0;padding-left:17px;font-size:12.3px;color:#475569}
+.card li{margin:2px 0}
+.pf .ct .num{background:var(--pf)}.crm .ct .num{background:var(--crm)}.lab .ct .num{background:var(--lab)}
+
+/* 步骤 / 流程 */
+.steps{counter-reset:step;margin:14px 0}
+.step{position:relative;padding:0 0 18px 42px;counter-increment:step}
+.step::before{content:counter(step);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:50%;background:var(--crm);color:#fff;font:700 12px/27px var(--mono);text-align:center}
+.step::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:#e2e8f0}
+.step:last-child::after{display:none}
+.step h4{margin:2px 0 4px;font-size:14px}
+.step p{margin:3px 0;font-size:12.7px;color:#475569}
+.pf .step::before{background:var(--pf)}.lab .step::before{background:var(--lab)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.7px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1f5f9;color:#334155;font-weight:700;font-size:12px}
+tbody tr:hover{background:#f8fafc}
+td code{white-space:nowrap}
+.pill{display:inline-block;font-size:11px;padding:1px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.p-pf{background:var(--pf-soft);color:var(--pf)}.p-crm{background:var(--crm-soft);color:var(--crm)}.p-lab{background:var(--lab-soft);color:var(--lab)}
+.p-warn{background:#fff7ed;color:var(--warn)}.p-ok{background:#f0fdf4;color:var(--ok)}.p-red{background:#fff1f2;color:var(--danger)}.p-gray{background:#f1f5f9;color:#64748b}
+
+/* 架构 / 流程 SVG 容器 */
+.figure{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0;overflow-x:auto}
+.figure svg{width:100%;min-width:640px;height:auto;display:block}
+.figcap{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+
+/* 主线时间轴 */
+.journey{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:16px 0}
+.jstep{flex:1 1 150px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:11px 13px;position:relative}
+.jstep .jn{font:700 10px var(--mono);color:#94a3b8}
+.jstep .jt{font-weight:700;font-size:12.5px;margin:3px 0 4px}
+.jstep .jd{font-size:11.5px;color:#64748b}
+.jstep.who-crm{border-top:3px solid var(--crm)}
+.jstep.who-lab{border-top:3px solid var(--lab)}
+.jstep.who-both{border-top:3px solid #64748b}
+
+/* FAQ */
+.faq{border:1px solid var(--line);border-radius:10px;margin:9px 0;background:#fff;overflow:hidden}
+.faq summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:13.5px;list-style:none;display:flex;align-items:center;gap:9px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"Q";font:700 11px var(--mono);color:#fff;background:var(--crm);width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:0 0 20px}
+.faq[open] summary{background:#f8fafc;border-bottom:1px solid var(--line)}
+.faq .ans{padding:12px 16px 14px 45px;font-size:12.8px;color:#334155}
+.faq .ans p{margin:5px 0}
+
+.key{display:inline-flex;align-items:center;gap:5px;font:11px var(--mono);background:#0f172a;color:#e2e8f0;padding:2px 8px;border-radius:5px}
+
+.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+
+@media (max-width:820px){
+  .sidebar{position:fixed;z-index:50;left:0;transform:translateX(-100%);transition:transform .25s;box-shadow:8px 0 30px rgba(0,0,0,.3)}
+  .sidebar.open{transform:translateX(0)}
+  .main{padding-left:16px;padding-right:16px}
+  .topbar{gap:10px}
+  .menu-toggle{display:inline-flex!important}
+  .hero h1{font-size:29px}
+}
+.menu-toggle{display:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:49}
+.backdrop.show{display:block}
+
+@media print{
+  .sidebar,.topbar,.menu-toggle,.backdrop{display:none!important}
+  .main{max-width:none;padding:0}
+  .panel,.endpoint-head,.card{box-shadow:none;break-inside:avoid}
+  .endpoint-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="backdrop" id="backdrop"></div>
+<div class="layout">
+
+<!-- ============ 侧栏 ============ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <h1>隐鉴云 <span>使用指南</span></h1>
+    <p>个人隐私鉴定系统 · 三端操作手册</p>
+  </div>
+  <div class="sb-tools"><input id="search" type="text" placeholder="搜索功能 / 关键词…" autocomplete="off"></div>
+  <nav id="nav">
+    <div class="nav-group" data-group>
+      <button class="nav-grp-head"><span class="gp-dot" style="background:#64748b"></span>开始这里</button>
+      <div class="nav-links">
+        <a class="nav-link" href="#overview">系统总览</a>
+        <a class="nav-link" href="#quickstart">快速开始</a>
+        <a class="nav-link" href="#roles">角色与分工</a>
+      </div>
+    </div>
+    <div class="nav-group" data-group>
+      <button class="nav-grp-head"><span class="gp-dot" style="background:var(--pf)"></span>平台端<span class="gp-count">管理员</span></button>
+      <div class="nav-links">
+        <a class="nav-link" href="#pf-login">登录平台端</a>
+        <a class="nav-link" href="#pf-enterprise">开户（企业与机构）</a>
+        <a class="nav-link" href="#pf-renewal">续期管理</a>
+        <a class="nav-link" href="#pf-system">账号 · 权限 · 日志</a>
+        <a class="nav-link" href="#pf-maint">服务维护与公告</a>
+      </div>
+    </div>
+    <div class="nav-group" data-group>
+      <button class="nav-grp-head"><span class="gp-dot" style="background:var(--crm)"></span>企业端<span class="gp-count">销售方</span></button>
+      <div class="nav-links">
+        <a class="nav-link" href="#crm-login">登录企业端</a>
+        <a class="nav-link" href="#crm-home">工作台</a>
+        <a class="nav-link" href="#crm-customer">客户与跟进</a>
+        <a class="nav-link" href="#crm-contract">合同与委托</a>
+        <a class="nav-link" href="#crm-sample">样本管理</a>
+        <a class="nav-link" href="#crm-more">财务 · 报表 · 其它</a>
+      </div>
+    </div>
+    <div class="nav-group" data-group>
+      <button class="nav-grp-head"><span class="gp-dot" style="background:var(--lab)"></span>鉴定端<span class="gp-count">检测方</span></button>
+      <div class="nav-links">
+        <a class="nav-link" href="#lab-login">登录鉴定端</a>
+        <a class="nav-link" href="#lab-home">工作台</a>
+        <a class="nav-link" href="#lab-dispatch">委托单处理</a>
+        <a class="nav-link" href="#lab-sample">样本与检测</a>
+        <a class="nav-link" href="#lab-more">合作 · 统计 · 其它</a>
+      </div>
+    </div>
+    <div class="nav-group" data-group>
+      <button class="nav-grp-head"><span class="gp-dot" style="background:#0ea5e9"></span>跨端协作与速查</button>
+      <div class="nav-links">
+        <a class="nav-link" href="#journey">全流程主线</a>
+        <a class="nav-link" href="#status">状态与术语</a>
+        <a class="nav-link" href="#faq">常见问题</a>
+      </div>
+    </div>
+  </nav>
+  <div class="nav-empty" id="navEmpty">没有匹配的功能</div>
+</aside>
+
+<!-- ============ 主内容 ============ -->
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="menu-toggle" id="menuToggle">☰ 目录</button>
+      <div class="crumb">隐鉴云 / <b id="crumb">系统总览</b></div>
+    </div>
+    <div class="top-tag">业务使用手册 · v1.0</div>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero" id="overview">
+    <div class="kicker">YINJIAN CLOUD · USER GUIDE</div>
+    <h1>三端使用指南</h1>
+    <p class="lede">隐鉴云是一套面向「个人隐私鉴定」业务的多端系统。平台端负责开户与管理，企业端用于签单与委托，鉴定端用于收样、检测与出报告。本手册按角色带你走通每一端的操作。</p>
+    <div class="hero-meta">
+      <div class="m"><b>3 个端</b>平台 / 企业 / 鉴定</div>
+      <div class="m"><b>1 条主线</b>签约 → 委托 → 检测 → 报告</div>
+      <div class="m"><b>申请制</b>合作需机构同意</div>
+      <div class="m"><b>按权限</b>菜单随角色显示</div>
+    </div>
+  </header>
+
+  <!-- 系统总览架构 -->
+  <section class="panel" id="overview-detail">
+    <h2>系统总览</h2>
+    <p class="lead">三个端各司其职，通过安全的跨端消息自动同步业务数据。</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三端架构图">
+        <defs>
+          <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <!-- platform -->
+        <rect x="270" y="18" width="180" height="66" rx="12" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+        <text x="360" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#78350f">平台端</text>
+        <text x="360" y="66" text-anchor="middle" font-size="11" fill="#b45309">开户 · 续期 · 权限 · 维护</text>
+        <!-- arrows down -->
+        <line x1="320" y1="84" x2="200" y2="130" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#ar)"/>
+        <line x1="400" y1="84" x2="520" y2="130" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="222" y="106" font-size="10" fill="#64748b">下发名录 / 账号</text>
+        <text x="470" y="106" font-size="10" fill="#64748b">下发名录 / 账号</text>
+        <!-- crm -->
+        <rect x="70" y="132" width="260" height="72" rx="12" fill="#eef0ff" stroke="#4338ca" stroke-width="2"/>
+        <text x="200" y="160" text-anchor="middle" font-size="15" font-weight="700" fill="#312e81">企业端（销售方）</text>
+        <text x="200" y="181" text-anchor="middle" font-size="11" fill="#4338ca">客户 · 合同 · 委托 · 样本 · 收款</text>
+        <!-- lab -->
+        <rect x="390" y="132" width="260" height="72" rx="12" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+        <text x="520" y="160" text-anchor="middle" font-size="15" font-weight="700" fill="#115e59">鉴定端（检测方）</text>
+        <text x="520" y="181" text-anchor="middle" font-size="11" fill="#0f766e">收样 · 检测 · 判无效 · 出报告</text>
+        <!-- business flow between -->
+        <line x1="330" y1="168" x2="390" y2="168" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="390" y1="190" x2="330" y2="190" stroke="#4338ca" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="360" y="160" text-anchor="middle" font-size="9" fill="#0f766e">委托</text>
+        <text x="360" y="207" text-anchor="middle" font-size="9" fill="#4338ca">报告 / 回执</text>
+        <!-- bottom note -->
+        <rect x="70" y="238" width="580" height="42" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+        <text x="360" y="257" text-anchor="middle" font-size="11" fill="#475569">平台是名录唯一来源；企业端与鉴定端通过签名消息同步委托、样本、报告等数据</text>
+        <text x="360" y="272" text-anchor="middle" font-size="10" fill="#94a3b8">维护 = 整端暂停；停用 = 仅停一家；权限点决定每个角色能看到哪些菜单</text>
+      </svg>
+      <div class="figcap">图 1 · 三端定位与数据流向</div>
+    </div>
+    <div class="tip"><b>一句话记住：</b>平台端「开账户」，企业端「做生意」，鉴定端「做检测」。你在哪个端，取决于你的身份是平台管理员、企业员工还是鉴定机构员工。</div>
+  </section>
+
+  <!-- 快速开始 -->
+  <section class="panel" id="quickstart">
+    <h2>快速开始</h2>
+    <p class="lead">首次使用先看这里：访问地址、登录方式和初次改密。</p>
+
+    <h3>访问地址</h3>
+    <table>
+      <thead><tr><th>端</th><th>正式访问（规划）</th><th>本地开发地址</th><th>由谁使用</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p-pf">平台端</span></td><td>平台统一入口</td><td><code>http://localhost:5174</code></td><td>平台超级管理员</td></tr>
+        <tr><td><span class="pill p-crm">企业端</span></td><td><code>&lt;二级域名&gt;.yinjian.com</code></td><td><code>http://&lt;二级域名&gt;.localhost:5173</code></td><td>企业（销售方）员工</td></tr>
+        <tr><td><span class="pill p-lab">鉴定端</span></td><td><code>&lt;二级域名&gt;.yinjian.com</code></td><td><code>http://&lt;二级域名&gt;.localhost:5175</code></td><td>鉴定机构（检测方）员工</td></tr>
+      </tbody>
+    </table>
+    <div class="tip note"><b>关于「二级域名」：</b>企业和鉴定机构各有一个专属二级域名，既是登录入口，也是单据编号里的企业短码。开户后不可修改。本地开发时用 <code>huajian.localhost:5173</code> 这样的地址模拟；直接用 <code>localhost</code> 或 IP 打开，系统识别不到机构，无法登录。正式环境泛域名需先完成 DNS 配置。</div>
+
+    <h3>初始账号与首次改密</h3>
+    <div class="grid">
+      <div class="card pf">
+        <div class="ct"><span class="num">P</span>平台端</div>
+        <p>使用平台管理员账号登录。平台账号由平台内部管理，不通过开户生成。</p>
+      </div>
+      <div class="card crm">
+        <div class="ct"><span class="num">C</span>企业端</div>
+        <p>企业账号由平台开户时生成，初始密码随机且只显示一次，首次登录强制修改。</p>
+      </div>
+      <div class="card lab">
+        <div class="ct"><span class="num">L</span>鉴定端</div>
+        <p>机构账号由平台开户时生成，初始密码随机且只显示一次，首次登录强制修改。</p>
+      </div>
+    </div>
+    <div class="tip warn"><b>随机初始密码只回显一次：</b>开户成功后务必在弹窗里保存（可一键复制转交文案）。平台库与两端都只保存哈希，之后无法再查看，只能重置。忘记密码请联系本机构负责人或平台管理员重置。</div>
+
+    <h3>登录被拦？先看这几种情况</h3>
+    <table>
+      <thead><tr><th>提示 / 现象</th><th>原因</th><th>怎么处理</th></tr></thead>
+      <tbody>
+        <tr><td>「当前地址未识别到企业 / 机构」</td><td>没用专属二级域名访问</td><td>改用 <code>xxx.yinjian.com</code> 或本地 <code>xxx.localhost:端口</code></td></tr>
+        <tr><td>强制跳转到「修改密码」页</td><td>账号仍是初始密码</td><td>按提示设置新密码后才能进入系统</td></tr>
+        <tr><td>登录页出现琥珀色「系统维护中」横幅</td><td>整端处于计划维护</td><td>等维护结束；恢复后横幅会自动消失</td></tr>
+        <tr><td>「账号已被禁用」</td><td>连续输错密码达到阈值被锁</td><td>联系管理员解锁</td></tr>
+        <tr><td>点菜单提示 403 / 无权限</td><td>当前角色没有该功能模块</td><td>联系本机构管理员在「权限配置」里授权</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 角色与分工 -->
+  <section class="panel" id="roles">
+    <h2>角色与分工</h2>
+    <p class="lead">同一个人在不同端可能是不同角色；菜单会按角色拥有的「功能点」显示，没有权限的模块看不到、也点不进去。</p>
+    <table>
+      <thead><tr><th>角色</th><th>所在端</th><th>主要职责</th></tr></thead>
+      <tbody>
+        <tr><td>平台超级管理员</td><td><span class="pill p-pf">平台端</span></td><td>给企业与鉴定机构开户、续期、重置密码、配置权限、开关维护、发布公告</td></tr>
+        <tr><td>企业员工</td><td><span class="pill p-crm">企业端</span></td><td>管客户、签合同、录样本、发起委托、收款、交付报告</td></tr>
+        <tr><td>鉴定机构员工</td><td><span class="pill p-lab">鉴定端</span></td><td>接受委托、收样签收、检测、判无效与补样、出具报告</td></tr>
+      </tbody>
+    </table>
+    <div class="tip"><b>权限怎么来：</b>每个角色的权限由「权限配置 / 权限管理」页的功能点勾选决定。管理员改完保存后，相关员工重新进入系统即可看到新菜单。工作台等个别页面对所有登录用户开放，但里面的内容也只展示你有权限的模块。</div>
+  </section>
+
+  <!-- ================= 平台端 ================= -->
+  <div class="endpoint-head ep-pf" id="pf">
+    <div class="ep-ic">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    </div>
+    <div><h2>平台端 · 管理员操作</h2><p>开户、续期、重置密码、权限、维护与公告 —— 平台是名录的唯一来源</p></div>
+  </div>
+
+  <section class="panel pf" id="pf-login">
+    <h2>登录平台端</h2>
+    <p>打开平台统一入口（本地 <code>http://localhost:5174</code>），输入平台管理员账号与密码。平台端不依赖二级域名，任何地址都能进。</p>
+    <div class="tip">登录后默认落到你第一个有权限的模块。左侧菜单共分三组：<b>名录管理</b>（企业与机构、续期）、<b>系统管理</b>（账号、权限、日志、维护、公告）、<b>个人</b>（账号与安全）。只显示你有权限的条目。</div>
+  </section>
+
+  <section class="panel pf" id="pf-enterprise">
+    <h2>开户（企业与机构）</h2>
+    <p class="lead">「企业与鉴定机构」是平台的核心名录页 —— 开户、停用、到期都从这里下发到企业端和鉴定端。</p>
+
+    <h3>新增一家</h3>
+    <div class="steps pf">
+      <div class="step"><h4>点右上角「开户」</h4><p>打开开户弹窗，填写类型、名称、二级域名等必填项（带 <span style="color:#be123c">*</span>）。</p></div>
+      <div class="step"><h4>选择类型</h4><p><b>企业</b>＝销售方，开通后使用企业端，可把合同委托给鉴定机构；<b>鉴定机构</b>＝检测方，开通后使用鉴定端，接收委托、出具报告。类型开户后不可修改。</p></div>
+      <div class="step"><h4>填写资料</h4><p>名称、简称、二级域名（小写字母/数字，≤10 位）、联系人、联系电话、状态。二级域名是登录入口，也是单据编号短码，开户后锁定不可改。</p></div>
+      <div class="step"><h4>保存并转交</h4><p>系统生成随机初始管理员密码，<b>只在弹窗里显示这一次</b>。用「复制」生成整段转交文案发给负责人，对方首次登录须改密。</p></div>
+    </div>
+    <div class="tip note"><b>状态是人工标签：</b>正常 / 试用 / 停用三档，默认「正常」。系统不会按天数或付费自动判断「试用」，续期也不改状态。真正的开关是「停用」——停用只挡住这一家；整端暂停请用「服务维护」。</div>
+
+    <h3>查找与维护名录</h3>
+    <p>支持按名称/简称/域名/联系人关键字搜索，按类型（企业 / 鉴定机构）和到期情况（已过期 / 30 天内到期 / 30 天后到期 / 不限期）筛选。列表点开可编辑联系人等信息，但<b>类型与二级域名不能改</b>。</p>
+  </section>
+
+  <section class="panel pf" id="pf-renewal">
+    <h2>续期管理</h2>
+    <p>企业 / 机构的到期时间由平台统一管理。在名录页或「续期管理」里，选择续期档位（7 天 / 15 天 / 30 天 / 1 / 3 / 6 个月 / 1 年）即可延长有效期。</p>
+    <table>
+      <thead><tr><th>概念</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>开户有效期</td><td>开户时由平台配置给定，默认 15 天，与是否「试用」无关</td></tr>
+        <tr><td>到期后</td><td>该家企业 / 机构被拦在门外；续期后立即恢复，数据都还在</td></tr>
+        <tr><td>续期流水</td><td>每次续期都有记录可查，含时间与操作人</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel pf" id="pf-system">
+    <h2>账号 · 权限 · 日志</h2>
+    <div class="grid">
+      <div class="card pf">
+        <div class="ct"><span class="num">A</span>账号管理</div>
+        <p>管理平台自身的超级管理员账号：新建、编辑、重置密码、停用。平台账号命名有规则约束。</p>
+      </div>
+      <div class="card pf">
+        <div class="ct"><span class="num">R</span>权限管理</div>
+        <p>为平台角色勾选功能点（如名录查看、续期、账号、维护、公告等）。`管理` 权限自动包含对应的 `查看` 权限。</p>
+      </div>
+      <div class="card pf">
+        <div class="ct"><span class="num">L</span>系统日志</div>
+        <p>记录平台上的关键操作（开户、续期、重置、开关维护、发布公告等），可追溯谁在什么时候做了什么。</p>
+      </div>
+      <div class="card pf">
+        <div class="ct"><span class="num">S</span>账号与安全</div>
+        <p>当前登录账号修改自己的密码。</p>
+      </div>
+    </div>
+    <div class="tip warn"><b>高敏感操作要二次确认：</b>重置他人密码、开关维护、物理删除等都会弹出确认框，并复述本次操作对象与后果，确认后才执行。</div>
+  </section>
+
+  <section class="panel pf" id="pf-maint">
+    <h2>服务维护与公告</h2>
+    <h3>服务维护（整端暂停）</h3>
+    <p>维护是<b>端级</b>开关：企业端、鉴定端各一张卡片，各自独立开关。开启时填写维护说明（关闭时必填），确认后会明确提示「已登录用户 20 秒内会被退出」。</p>
+    <table>
+      <thead><tr><th>维护期间会发生什么</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>用户登录</td><td>被挡在登录页，显示琥珀色「系统维护中」横幅与说明；恢复后横幅自动消失</td></tr>
+        <tr><td>已登录用户</td><td>20 秒内通过心跳被踢回登录页，并弹出一次维护提示（同一事件只提示一次）</td></tr>
+        <tr><td>业务流转</td><td>委托、寄样、收样、检测、出报告每一步都要人操作，整端维护期间业务就停在原处，另一端只能等，恢复后从断点继续</td></tr>
+        <tr><td>跨端数据</td><td>已在途的消息留在队列里，维护中不投递，恢复后按原顺序补发，不丢数据</td></tr>
+      </tbody>
+    </table>
+    <div class="tip"><b>维护 ≠ 停用：</b>维护挡「整端」，停用挡「某一家」。闸门优先级为：维护 → 停用/到期 → 账号状态 → 强制改密。</div>
+
+    <h3>公告（按租户推送）</h3>
+    <p>公告只做展示，不挡登录。可选范围「全体」或「单个租户」，需设置有效期；标题与正文为纯文本。发布 / 撤回后推送到对应端，员工在顶栏「公告」铃铛处看到未读数字与面板，点开即标为已读（已读状态按浏览器记录，换设备会重新提示一次）。</p>
+    <div class="tip note">企业公告只推给企业端、机构公告只推给鉴定端；新开户的租户能看到此前发给全体的历史公告。删除为物理删除、不可恢复，请谨慎。</div>
+  </section>
+
+  <!-- ================= 企业端 ================= -->
+  <div class="endpoint-head ep-crm" id="crm">
+    <div class="ep-ic">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>
+    </div>
+    <div><h2>企业端 · 销售方操作</h2><p>管客户、签合同、录样本、发委托、收货款、交付报告</p></div>
+  </div>
+
+  <section class="panel crm" id="crm-login">
+    <h2>登录企业端</h2>
+    <p>通过企业专属二级域名访问（如 <code>huajian.yinjian.com</code>，本地 <code>huajian.localhost:5173</code>），输入平台开户下发的账号与初始密码，首次登录强制改密。忘记密码联系本机构负责人重置。</p>
+    <div class="tip">左侧菜单：工作台 / 客户 / 跟进 / 合同 / 样本 / 财务 / 报表 / 机构 / 商品 / 权限 / 员工 / 基础 / 设置 / 日志。顶栏有全局搜索、消息通知、公告铃铛和主题切换；手机上底部是五个常用入口，其余功能收进顶部菜单。</div>
+  </section>
+
+  <section class="panel crm" id="crm-home">
+    <h2>工作台</h2>
+    <p class="lead">登录后第一屏，回答「今天该干什么」。只统计你数据范围内的内容，按角色权限裁剪。</p>
+    <div class="grid">
+      <div class="card crm"><div class="ct">今日待跟进</div><p>下次跟进时间在今天的客户数，含已逾期部分。点进去直接处理。</p></div>
+      <div class="card crm"><div class="ct">累计回款</div><p>所有未作废合同的已收款累计；「待回」＝合同金额 − 已回款。</p></div>
+      <div class="card crm"><div class="ct">异常待处理</div><p>判「异常 / 需补样」后还没走完的样本份数：补样待寄出、在途、已收样、在检都算。</p></div>
+      <div class="card crm"><div class="ct">待办提醒</div><p>五项固定全列（0 也显示）：合同未寄样、寄样不足、检测中、检测完成未交付、回款逾期。</p></div>
+      <div class="card crm"><div class="ct">样本状态分布 / 回款进度</div><p>按当前状态统计份数，以及已回款占合同金额的比例，一眼看清进度。</p></div>
+    </div>
+  </section>
+
+  <section class="panel crm" id="crm-customer">
+    <h2>客户与跟进</h2>
+    <h3>客户</h3>
+    <p>客户是业务的起点，支持新建、编辑、导入导出、打标签。敏感字段（如证件号、联系方式）按权限显示与导出，没权限的字段看不到；导出会服务端截断并在超量时给出提示。</p>
+    <ul>
+      <li>客户详情里有子页签（合同、跟进等），按页签查看关联信息。</li>
+      <li>每个客户记录创建人与负责人，两者可以不同。</li>
+      <li>列表支持按状态等多条件筛选、分页。</li>
+    </ul>
+    <h3>跟进</h3>
+    <p>记录与客户的沟通，可设置下次跟进时间。到期 / 逾期的跟进会进入工作台「今日待跟进」，形成闭环。</p>
+  </section>
+
+  <section class="panel crm" id="crm-contract">
+    <h2>合同与委托</h2>
+    <p class="lead">合同是这一单的总账：金额、收款、样本、委托、报告状态都挂在合同上。</p>
+
+    <h3>发起委托前的三道前置</h3>
+    <table>
+      <thead><tr><th>#</th><th>条件</th><th>不满足时</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>合作机构为「合作中」</td><td>合作是申请制，需机构同意才成立；只有合作中才能接新委托</td></tr>
+        <tr><td>2</td><td>已约定「应收样本份数」</td><td>份数写在合同上（不写在商品上），未填会被要求先填</td></tr>
+        <tr><td>3</td><td>样本已录齐</td><td>非异常的已建样本数 ≥ 应收份数，否则提示还差几份</td></tr>
+      </tbody>
+    </table>
+
+    <h3>发起委托与状态推进</h3>
+    <div class="steps crm">
+      <div class="step"><h4>合同详情 →「委托」页签</h4><p>选择合作中的机构，确认框会复述应收份数，确认后提交。一份合同同时只有一次在途委托。</p></div>
+      <div class="step"><h4>待接受（pending）</h4><p>机构接受前，企业可撤回委托，撤回必须填原因（≤200 字），原因会同步给机构。</p></div>
+      <div class="step"><h4>已接受（accepted）</h4><p>机构开始干活，此时企业不能再撤回；合同作废也会被拦。<b>委托一旦提交，整份合同的「改价 / 调整」入口就锁定，商品明细、合同金额、回款计划、标题、备注、签约日期、应收份数全部改不了</b>——要调整只能先到「委托」页签撤回委托（仅待接受可撤，已接受不可撤）。仍可继续新建样本、登记寄送、收款。</p></div>
+      <div class="step"><h4>报告与交付</h4><p>机构上传报告后，合同报告状态自动变为「已出报告」；企业只能做「已出报告 → 已交付」一步，不能退回、不能手写。报告出具后委托不可撤、不可改。</p></div>
+    </div>
+    <div class="tip note"><b>合同检测进度是自动推导的，没有手工入口：</b>随样本状态变化在「待送检 / 送检中 / 检测中 / 检测完成 / 异常补样」之间自动流转。列表「检测」列会带出委托机构与状态副行。</div>
+
+    <h3>合作机构</h3>
+    <p>在「机构」页申请合作，机构同意后变为合作中。合作申请 / 接受 / 拒绝 / 终止都有状态记录。机构停用或终止只拦新委托，已接受的委托继续履约。</p>
+  </section>
+
+  <section class="panel crm" id="crm-sample">
+    <h2>样本管理</h2>
+    <p>样本是合同的下一级，合同是总账。在合同详情的「样本」页签里操作，标题会显示「已建 N 份 / 应收 M 份 · 已寄 · 已收」，有缺口时给黄色提示。</p>
+    <ul>
+      <li><b>新建样本</b>：可随时补充，自动同步清单给鉴定端；委托在途也允许新建。</li>
+      <li><b>登记寄送</b>：样本由「待寄送」变为「在途」。在途可判无效，但待寄送不行。</li>
+      <li><b>判无效与补样</b>：由鉴定端判定；勾了「需要补样」后，系统自动新建一份补样（编号回指原样本）并同步给鉴定端，不需要手动建。</li>
+      <li><b>状态只前进不回退</b>：待寄送 → 在途 → 已收样 → 检测中 → 完成，判无效为终态。</li>
+    </ul>
+    <div class="tip"><b>勾了补样会立即建好，没有中间态：</b>勾选「需要补样」提交判无效时，系统会在同一次操作里<b>当场同步建出一份新补样</b>（新编号回指原样本），不存在「勾了却还没建」的等待状态。所以企业端看到的只有两种结果：未勾补样 → 样本「已判无效」、这一支了结；勾了补样 → 原样本标成「已判无效 · 补样 &lt;编号&gt;」，后续由这份新补样继续走寄送、签收、检测，样本行上会单独标「由 &lt;原编号&gt; 补样」。</div>
+    <div class="tip warn"><b>待补样 ≠ 异常原样本：</b>要看「还没寄到的补样」，请用样本页的「仅看待补样」开关（或工作台待补样卡），不要用「异常」状态筛选 —— 后者列出的是被判无效的原样本，语义不同。</div>
+  </section>
+
+  <section class="panel crm" id="crm-more">
+    <h2>财务 · 报表 · 其它</h2>
+    <div class="grid">
+      <div class="card crm"><div class="ct">财务</div><p>管理合同的回款计划与收款登记，按合同关联；在途委托期间回款计划被锁定。</p></div>
+      <div class="card crm"><div class="ct">报表</div><p>按配置生成业务报表，报表也挂功能点权限，无权限看不到。</p></div>
+      <div class="card crm"><div class="ct">商品</div><p>维护商品与分类（抽象套餐）。注意应收样本份数写在合同上，不在商品上。</p></div>
+      <div class="card crm"><div class="ct">权限配置</div><p>维护本企业的角色，勾选功能点；菜单与按钮随权限显隐。</p></div>
+      <div class="card crm"><div class="ct">员工</div><p>新建 / 编辑员工；新建员工生成随机初始密码且只回显一次，首次登录须改密，员工无删除接口。</p></div>
+      <div class="card crm"><div class="ct">基础配置 · 设置 · 日志</div><p>字典维护、侧栏品牌等外观设置，以及操作日志审计。</p></div>
+    </div>
+  </section>
+
+  <!-- ================= 鉴定端 ================= -->
+  <div class="endpoint-head ep-lab" id="lab">
+    <div class="ep-ic">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7 15h10"/></svg>
+    </div>
+    <div><h2>鉴定端 · 检测方操作</h2><p>接受委托、收样签收、检测、判无效与补样、出具报告</p></div>
+  </div>
+
+  <section class="panel lab" id="lab-login">
+    <h2>登录鉴定端</h2>
+    <p>通过机构专属二级域名访问（如 <code>hz.yinjian.com</code>，本地 <code>hz.localhost:5175</code>），输入平台开户下发的账号与初始密码，首次登录强制改密。直接用 <code>localhost</code> 或 IP 打开识别不到机构，无法登录。</p>
+    <div class="tip">左侧菜单：工作台 / 委托单 / 样本管理 / 合作企业 / 数据统计 / 权限 / 员工 / 基础 / 日志。手机端底部导航是六个入口（按权限过滤，工作台恒在）。主题可在顶栏调色盘切换，共七套皮肤、三亮四深。</div>
+  </section>
+
+  <section class="panel lab" id="lab-home">
+    <h2>工作台</h2>
+    <p class="lead">全端唯一不挂功能点的页面，登录后即见，内容按角色权限裁剪。回答鉴定人员「今天该干什么」。</p>
+    <div class="grid">
+      <div class="card lab"><div class="ct">待接受</div><p>新委托进来还没接；超 24 小时会提示。</p></div>
+      <div class="card lab"><div class="ct">待补样（常驻）</div><p>已建出但还没寄到的补样。0 份也显示成淡化「已清」态，入口不会消失。</p></div>
+      <div class="card lab"><div class="ct">待签收 / 待测</div><p>已寄到还没签收的样本，与待检测的委托。</p></div>
+      <div class="card lab"><div class="ct">待出报告</div><p>检测完成超 3 天还没出报告的委托。</p></div>
+      <div class="card lab"><div class="ct">待响应合作</div><p>企业发来的合作申请，超 3 天未响应会提示。</p></div>
+      <div class="card lab"><div class="ct">需要盯一下</div><p>补样已收样但超 3 天没测完等容易被漏掉的情况。</p></div>
+    </div>
+    <div class="tip note"><b>「待补样」只看没寄到的补样：</b>列表里是补样编号、状态为「待寄送 / 在途」，行内小字标「… 的补样」。补样已收样但未测完不算待补样，归到「需要盯一下」。这是两个不同语义，别混。</div>
+    <div class="tip">「最近动态」只列业务事件（新委托、出报告、收样、合作申请），时间显示为「今天 14:20 / 昨天 / 前天 / 12月5日」。没有待办时给正面状态「手上没有积压的活」。</div>
+  </section>
+
+  <section class="panel lab" id="lab-dispatch">
+    <h2>委托单处理</h2>
+    <p class="lead">委托单是鉴定端工作的主线。列表支持按状态、检测进度、报告状态、补样筛选；点击「仅看待补样」可直接定位要催的补样。</p>
+
+    <h3>从待接到完成</h3>
+    <div class="steps lab">
+      <div class="step"><h4>接受或拒绝委托</h4><p>在「待接受」的委托上做决定。<b>接受即开始履约，之后企业端无法撤回</b>；拒绝则鉴定环节回到企业端。拒绝 / 撤回都要填原因。</p></div>
+      <div class="step"><h4>签收样本</h4><p>企业寄出的样本到样后签收。「待寄送 / 在途」都不算到样，必须签收后才能开始检测。</p></div>
+      <div class="step"><h4>检测与录入结果</h4><p>逐份推进样本状态至检测完成。开始检测有硬校验：有效样本数达到应收份数，且每份都已到样签收。</p></div>
+      <div class="step"><h4>出具报告</h4><p>满足条件后上传报告文件；报告会同步到企业端，企业端合同自动标记「已出报告」，随后由企业交付给客户。</p></div>
+    </div>
+
+    <h3>详情页的四条提醒（按优先级）</h3>
+    <table>
+      <thead><tr><th>提醒</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p-red">清单不足</span></td><td>有效样本数不够应收份数</td></tr>
+        <tr><td><span class="pill p-warn">补样未了结</span></td><td>补样寄回并检测完成之前不能出报告</td></tr>
+        <tr><td><span class="pill p-warn">有未到样</span></td><td>还有样本处于待寄送 / 在途</td></tr>
+        <tr><td><span class="pill p-gray">未检测完</span></td><td>还有样本没到终态</td></tr>
+      </tbody>
+    </table>
+    <div class="tip">待寄送的样本只显示「等企业寄出」，不会出现判无效等操作按钮。所有会写数据的按钮（接受、判无效、出报告等）都要两步确认：先填表单，再在确认框里复述操作与关键字段，最后提交。</div>
+  </section>
+
+  <section class="panel lab" id="lab-sample">
+    <h2>样本与检测</h2>
+    <p class="lead">鉴定端的样本清单由企业端同步过来；你对样本做的判定会实时回传企业端。</p>
+
+    <h3>四道硬校验（不满足会被拦并说明原因）</h3>
+    <table>
+      <thead><tr><th>操作</th><th>条件</th></tr></thead>
+      <tbody>
+        <tr><td>开始检测</td><td>有效样本 ≥ 应收份数，且每份都已到样签收（待寄送 / 在途都算没到）</td></tr>
+        <tr><td>判无效（前提）</td><td>样本已寄出。待寄送不许判（企业还没寄，判了等于凭空要补样）；在途、已收样、检测中可以判</td></tr>
+        <tr><td>判无效（算账）</td><td>不勾补样时，要算「最终可检测样本数」≥ 应收份数，跌破就必须勾补样</td></tr>
+        <tr><td>出具报告</td><td>①有效样本 ≥ 应收；②要求补样的，补样链必须落地；③其余每份都已终结（完成 / 无效）</td></tr>
+      </tbody>
+    </table>
+
+    <h3>判无效与补样</h3>
+    <div class="steps lab">
+      <div class="step"><h4>判定无效</h4><p>对已寄出的样本判无效，状态变为终态，原样本留痕。</p></div>
+      <div class="step"><h4>决定是否要补样</h4><p>若最终可检测数达不到应收，必须勾「需要企业端补样」，否则提交会被拦并提示还差几份。</p></div>
+      <div class="step"><h4>补样自动创建</h4><p>勾了补样后，由企业端自动新建一份带新编号的补样并回同步给你，通常在同秒完成。补样编号通过「ResampleOfNo」指回原样本。</p></div>
+      <div class="step"><h4>补样走完再出报告</h4><p>补样要重新经历寄送、签收、检测、终结；只有补样链落地（走到完成，或判定为无需补样的无效）后才能出报告。</p></div>
+    </div>
+    <div class="tip warn"><b>清单总份数超过应收也不顶替：</b>出报告看的是「有效且终结」的份数，多建但无效 / 未测完的样本不算数。补样没完成就是出不了报告，即使其他样本都齐了。</div>
+  </section>
+
+  <section class="panel lab" id="lab-more">
+    <h2>合作 · 统计 · 其它</h2>
+    <div class="grid">
+      <div class="card lab"><div class="ct">合作企业</div><p>处理企业发来的合作申请。合作是<b>申请制</b>：企业申请、机构同意才成立；只有「合作中」才能接新委托。终止 / 停用只拦新委托，已接受的照常履约。</p></div>
+      <div class="card lab"><div class="ct">数据统计</div><p>按口径汇总业务数据（委托、样本、报告等），需 `stats:查看` 权限。</p></div>
+      <div class="card lab"><div class="ct">权限配置</div><p>维护本机构角色与功能点。注意：鉴定端没有行级数据范围，「数据范围」仅显示用，不参与查询过滤。</p></div>
+      <div class="card lab"><div class="ct">员工</div><p>新建 / 编辑员工；新员工随机初始密码只回显一次，首次登录须改密。无删除接口。</p></div>
+      <div class="card lab"><div class="ct">基础配置 · 日志</div><p>字典维护与操作日志审计。</p></div>
+    </div>
+  </section>
+
+  <!-- ================= 跨端协作 ================= -->
+  <div class="endpoint-head" style="background:linear-gradient(115deg,#0f172a,#334155)" id="collab">
+    <div class="ep-ic">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="4" cy="7" r="1.5" fill="#fff"/><circle cx="20" cy="12" r="1.5" fill="#fff"/><circle cx="4" cy="17" r="1.5" fill="#fff"/></svg>
+    </div>
+    <div><h2>跨端协作 · 全流程主线</h2><p>一份合同从签约到报告交付，看两端如何接力</p></div>
+  </div>
+
+  <section class="panel" id="journey">
+    <h2>从签约到出报告</h2>
+    <p class="lead">每个阶段标注由哪一端推进：<span class="pill p-crm">企业端</span> <span class="pill p-lab">鉴定端</span> <span class="pill p-gray">两端配合</span></p>
+    <div class="journey">
+      <div class="jstep who-crm"><div class="jn">01 · 企业端</div><div class="jt">签约生效</div><div class="jd">建客户 → 签合同 → 约定应收份数</div></div>
+      <div class="jstep who-crm"><div class="jn">02 · 企业端</div><div class="jt">录样本 · 申请合作</div><div class="jd">录齐样本；向机构申请合作并获同意</div></div>
+      <div class="jstep who-crm"><div class="jn">03 · 企业端</div><div class="jt">发起委托</div><div class="jd">选合作机构提交，进入待接受</div></div>
+      <div class="jstep who-lab"><div class="jn">04 · 鉴定端</div><div class="jt">接受委托</div><div class="jd">接受后企业不可撤回；拒绝则回到企业端</div></div>
+      <div class="jstep who-both"><div class="jn">05 · 两端</div><div class="jt">寄样 · 签收</div><div class="jd">企业登记寄送，机构到样签收</div></div>
+      <div class="jstep who-lab"><div class="jn">06 · 鉴定端</div><div class="jt">检测 · 判无效 · 补样</div><div class="jd">逐份检测；异常判无效并按需要补样</div></div>
+      <div class="jstep who-lab"><div class="jn">07 · 鉴定端</div><div class="jt">出具报告</div><div class="jd">条件齐备后上传报告，自动同步企业端</div></div>
+      <div class="jstep who-crm"><div class="jn">08 · 企业端</div><div class="jt">交付客户</div><div class="jd">「已出报告 → 已交付」，整单闭环</div></div>
+    </div>
+
+    <h3>三个视角的状态各自独立</h3>
+    <table>
+      <thead><tr><th>维度</th><th>取值</th><th>谁在维护</th></tr></thead>
+      <tbody>
+        <tr><td>委托单状态</td><td>待接受 / 已接受 / 已拒绝 / 已撤回</td><td>企业发起与撤回，机构接受 / 拒绝</td></tr>
+        <tr><td>合同检测进度</td><td>待送检 / 送检中 / 检测中 / 检测完成 / 异常补样</td><td>企业端按样本状态自动推导</td></tr>
+        <tr><td>合同报告状态</td><td>未出报告 / 已出报告 / 已交付</td><td>机构上传 → 自动出报告；企业标记交付</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip ok"><b>一句话记牢协作规则：</b>企业端「发起 + 寄样 + 收款 + 交付」，鉴定端「接受 + 收样 + 检测 + 出报告」。任何一端维护或停摆，业务就停在那一环，另一端只能等，恢复后从断点继续。</div>
+  </section>
+
+  <section class="panel" id="status">
+    <h2>状态与术语速查</h2>
+    <h3>样本状态（只前进、不回退）</h3>
+    <p><span class="pill p-gray">待寄送</span> → <span class="pill p-warn">在途</span> → <span class="pill p-crm">已收样</span> → <span class="pill p-crm">检测中</span> → <span class="pill p-ok">已完成</span>；另有一条终态 <span class="pill p-red">判无效</span>，可挂补样链。</p>
+    <h3>常见术语</h3>
+    <table>
+      <thead><tr><th>术语</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>二级域名</td><td>企业 / 机构的专属登录入口，也是单据编号短码，开户后锁定</td></tr>
+        <tr><td>应收样本份数</td><td>写在合同上的应检测样本数，是委托、检测、出报告各道校验的基准</td></tr>
+        <tr><td>合作中</td><td>企业与合作机构之间的合作状态，申请制、机构同意才成立</td></tr>
+        <tr><td>在途委托</td><td>存在待接受或已接受的委托；此时企业端「改价 / 调整」整个入口锁定，合同字段都改不了，撤销委托（仅待接受可撤）后才放开</td></tr>
+        <tr><td>补样链</td><td>原样本判无效后新建的补样，编号回指原样本，需走完才能出报告</td></tr>
+        <tr><td>异常补样</td><td>合同检测进度之一，指补样还没寄出的阶段；补样寄出后不再卡此状态</td></tr>
+        <tr><td>功能点</td><td>权限最小单位，决定菜单、按钮、接口是否对某角色开放</td></tr>
+        <tr><td>服务维护</td><td>平台对「整端」的计划暂停，与「停用某一家」正交</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" id="faq">
+    <h2>常见问题</h2>
+    <details class="faq"><summary>为什么登录页一直显示「系统维护中」，服务恢复了还是这样？</summary><div class="ans"><p>登录页会定时向服务端核对真实状态。若已恢复，横幅通常在 20 秒内自动消失。若仍不消失，刷新登录页再试；仍不行请联系平台管理员确认维护是否真正关闭并已推送到本端。</p></div></details>
+    <details class="faq"><summary>为什么点某个菜单提示 403 / 没权限？</summary><div class="ans"><p>说明当前角色没有该功能点。联系本机构管理员在「权限配置 / 权限管理」里给角色勾上对应权限；保存后重新进入系统即可。</p></div></details>
+    <details class="faq"><summary>为什么我新建的员工 / 开户的密码之后看不到了？</summary><div class="ans"><p>随机初始密码只在创建成功的弹窗里显示一次，系统只保存哈希。当场复制转交；若已丢失，请管理员重置密码。</p></div></details>
+    <details class="faq"><summary>委托已经发出去了，客户临时改主意，能撤回吗？</summary><div class="ans"><p>只有在「待接受」阶段可以撤回，且必须填原因。一旦机构「已接受」就开始履约，企业端不能再撤回；合同作废在有已接受委托时也会被拦。特殊情况请联系合作机构协商。</p></div></details>
+    <details class="faq"><summary>样本都测完了，为什么还不能出报告？</summary><div class="ans"><p>出报告看的是「有效且终结」的份数是否达到应收。常见卡点：还有样本未签收 / 未测完；有判无效的样本要求补样但补样链还没落地（补样未寄回或未测完）；清单总份数够但有效份数不够。详情页顶部会按优先级给出具体原因。</p></div></details>
+    <details class="faq"><summary>工作台的「待补样」和样本列表的「异常」为什么对不上？</summary><div class="ans"><p>两者语义不同。「待补样」指已建出但还没寄到的补样（状态待寄送 / 在途），用样本页「仅看待补样」开关查看；「异常」状态筛出的是被判无效的原样本。补样已收样但未测完归到「需要盯一下」。</p></div></details>
+    <details class="faq"><summary>导出的数据好像不全，被截断了吗？</summary><div class="ans"><p>批量导出有服务端行数上限，超出会截断并通过响应头告知。若需要全量数据，请缩小筛选范围分批导出，或联系管理员调整配置。</p></div></details>
+    <details class="faq"><summary>手机上找不到某些功能 / 退不出登录怎么办？</summary><div class="ans"><p>手机端底部只放常用入口，全量功能（含账号与安全、改密、退出）收在顶栏的菜单面板里。打开顶栏菜单即可看到全部模块与账号操作。</p></div></details>
+  </section>
+
+  <div class="footer">隐鉴云 · 三端使用指南　|　口径依据项目 CONVENTIONS.md 与合同委托流程文档整理　|　内容随版本更新</div>
+</main>
+</div>
+
+<script>
+// 侧栏搜索过滤
+const search = document.getElementById('search');
+const groups = [...document.querySelectorAll('[data-group]')];
+const navEmpty = document.getElementById('navEmpty');
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase();
+  let any = false;
+  groups.forEach(g => {
+    let shown = 0;
+    g.querySelectorAll('.nav-link').forEach(a => {
+      const hit = !q || a.textContent.toLowerCase().includes(q) || a.getAttribute('href').includes(q);
+      a.classList.toggle('hide', !hit);
+      if (hit) shown++;
+    });
+    g.classList.toggle('hide', shown === 0);
+    if (shown) any = true;
+  });
+  navEmpty.style.display = any ? 'none' : 'block';
+});
+// 分组折叠
+document.querySelectorAll('.nav-grp-head').forEach(h => {
+  h.addEventListener('click', () => {
+    const links = h.nextElementSibling;
+    const hidden = links.style.display === 'none';
+    links.style.display = hidden ? '' : 'none';
+  });
+});
+// 滚动高亮 + 面包屑
+const links = [...document.querySelectorAll('.nav-link')];
+const crumb = document.getElementById('crumb');
+const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = '#' + e.target.id;
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+      const hit = links.find(a => a.getAttribute('href') === id);
+      if (hit) crumb.textContent = hit.textContent;
+    }
+  });
+}, {rootMargin: '-10% 0px -80% 0px'});
+sections.forEach(s => obs.observe(s));
+// 移动端菜单
+const sidebar = document.getElementById('sidebar');
+const backdrop = document.getElementById('backdrop');
+document.getElementById('menuToggle').addEventListener('click', () => {
+  sidebar.classList.add('open'); backdrop.classList.add('show');
+});
+backdrop.addEventListener('click', () => {
+  sidebar.classList.remove('open'); backdrop.classList.remove('show');
+});
+links.forEach(a => a.addEventListener('click', () => {
+  sidebar.classList.remove('open'); backdrop.classList.remove('show');
+}));
+</script>
+</body>
+</html>
